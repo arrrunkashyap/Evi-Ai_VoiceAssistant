@@ -210,7 +210,7 @@ def listen():
     # Hindi mode will be added after we verify
     # both models independently.
 
-    model = get_english_model()
+    model = get_english_model() 
 
     command = recognize_vosk(
         audio,
