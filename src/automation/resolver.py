@@ -52,7 +52,25 @@ NEGATION_PATTERNS = (
     r"\bnot\b",
 )
 
-OPEN_WORDS = ("open", "launch", "start", "run", "bring up", "load")
+OPEN_WORDS = (
+    "open",
+    "launch",
+    "start",
+    "run",
+    "bring up",
+    "load",
+
+    # Hinglish / Hindi
+    "khol",
+    "kholo",
+    "khol do",
+    "kholna",
+    "chala",
+    "chala do",
+    "chalao",
+    "shuru karo",
+    "shuru kar do",
+)
 CLOSE_WORDS = ("close", "quit", "exit", "shut", "terminate", "get rid of", "get it out of the way", "get that out of the way", "finished with", "done with")
 FOCUS_WORDS = ("switch to", "switch back to", "focus on", "bring me to", "go to")
 RESTART_WORDS = ("restart", "relaunch")

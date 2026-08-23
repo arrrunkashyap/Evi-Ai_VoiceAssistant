@@ -31,7 +31,11 @@ class Assistant:
             self.history.add_user(command)
 
             # Check local commands first
+            print(f"[DEBUG] Command received: {command!r}")
+
             response = execute_command(command)
+
+            print(f"[DEBUG] execute_command returned: {response!r}")
 
             if response == "EXIT":
                 return "EXIT"

@@ -13,6 +13,5 @@ if len(voices) > 1:
 
 
 def speak(text: str):
-    print(f"EVI: {text}")
     engine.say(text)
     engine.runAndWait()

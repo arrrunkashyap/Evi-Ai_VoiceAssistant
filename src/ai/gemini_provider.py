@@ -1,4 +1,3 @@
-print("Inside GeminiProvider")
 from google import genai
 from google.genai.errors import ClientError
 from src.prompts.system_prompt import SYSTEM_PROMPT

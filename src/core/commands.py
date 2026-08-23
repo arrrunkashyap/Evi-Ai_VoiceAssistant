@@ -389,7 +389,9 @@ def execute_command(command: str, allow_workflow=True):
                 return "What would you like me to search on Wikipedia?"
 
             return search_wikipedia(query)
-        # ---------- Natural-language websites ---------- #
+   
+    # ---------- Natural-language websites ---------- #
+    
 
     if intent:
 
@@ -397,6 +399,7 @@ def execute_command(command: str, allow_workflow=True):
         target = intent.get("target")
 
         if action == "open_website":
+
             website_handlers = {
                 "google": open_google,
                 "youtube": open_youtube,
@@ -407,37 +410,12 @@ def execute_command(command: str, allow_workflow=True):
                 "leetcode": open_leetcode,
                 "stackoverflow": open_stackoverflow,
                 "maps": open_maps,
-        }
-
-        handler = website_handlers.get(target)
-
-        if handler:
-            return handler()
-
-    # ---------- Natural-language folders ---------- #
-
-    if intent:
-
-        action = intent.get("intent")
-        target = intent.get("target")
-
-        if action == "open_folder":
-
-            folder_handlers = {
-                "downloads": open_downloads,
-                "documents": open_documents,
-                "desktop": open_desktop,
-                "pictures": open_pictures,
-                "music": open_music,
-                "videos": open_videos,
-                "thispc": open_this_pc,
-                "recyclebin": open_recycle_bin,
             }
 
-            handler = folder_handlers.get(target)
+            handler = website_handlers.get(target)
 
             if handler:
-                return handler()        
+                return handler()
     # ---------- Files ---------- #
 
     if any(c in command for c in COMMANDS["downloads"]):
