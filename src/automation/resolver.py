@@ -75,6 +75,105 @@ CLOSE_WORDS = ("close", "quit", "exit", "shut", "terminate", "get rid of", "get 
 FOCUS_WORDS = ("switch to", "switch back to", "focus on", "bring me to", "go to")
 RESTART_WORDS = ("restart", "relaunch")
 SEARCH_WORDS = ("search","look up","find",)
+# ---------------------------------------------------------
+# Natural-language normalization
+# ---------------------------------------------------------
+
+FILLER_WORDS = (
+    "please",
+    "pls",
+    "please yaar",
+    "yaar",
+    "bro",
+    "bhai",
+    "boss",
+    "hey evi",
+    "evi",
+)
+
+
+HINGLISH_NORMALIZATION = {
+    # Opening
+    "khol do": "open",
+    "kholna": "open",
+    "kholo": "open",
+    "khol": "open",
+    "chala do": "open",
+    "chalao": "open",
+    "chala": "open",
+    "shuru karo": "open",
+    "shuru kar do": "open",
+
+    # Hindi / Devanagari
+    "खोल दो": "open",
+    "खोलो": "open",
+    "खोल": "open",
+    "चला दो": "open",
+    "चलाओ": "open",
+    "चलाओ": "open",
+    "शुरू करो": "open",
+    "शुरू कर दो": "open",
+
+    # Closing
+    "band kar do": "close",
+    "band karo": "close",
+    "band karo na": "close",
+    "बंद कर दो": "close",
+    "बंद करो": "close",
+
+    # Focus / switching
+    "dikhao": "show",
+    "dikha do": "show",
+    "dikha": "show",
+    "दिखाओ": "show",
+    "दिखा दो": "show",
+
+    "le chalo": "go to",
+    "le jao": "go to",
+    "ले चलो": "go to",
+    "ले जाओ": "go to",
+}
+
+
+def normalize_text(user_text: str) -> str:
+    """
+    Normalize common English, Hinglish and Hindi command
+    expressions before intent resolution.
+
+    This does NOT execute anything.
+    """
+
+    if not user_text:
+        return ""
+
+    text = user_text.lower().strip()
+
+    # Normalize whitespace
+    text = re.sub(r"\s+", " ", text)
+
+    # Remove conversational filler words
+    for filler in FILLER_WORDS:
+        text = re.sub(
+            r"(?<!\w)" + re.escape(filler) + r"(?!\w)",
+            " ",
+            text,
+        )
+
+    # Normalize common Hinglish/Hindi expressions.
+    # Longest phrases should be replaced first.
+    replacements = sorted(
+        HINGLISH_NORMALIZATION.items(),
+        key=lambda item: len(item[0]),
+        reverse=True,
+    )
+
+    for source, target in replacements:
+        text = text.replace(source, target)
+
+    # Clean whitespace again
+    text = re.sub(r"\s+", " ", text).strip()
+
+    return text
 
 
 def _contains(text: str, phrases) -> bool:
@@ -216,7 +315,7 @@ def resolve_command(user_text: str) -> Optional[dict]:
     if not user_text:
         return None
 
-    text = re.sub(r"\s+", " ", user_text.lower().strip())
+    text = normalize_text(user_text)
 
     if text in {"exit", "bye", "stop", "goodbye", "quit"}:
         return _intent("exit", confidence=1.0)
