@@ -4,7 +4,7 @@ import socket
 
 import speech_recognition as sr
 from vosk import Model, KaldiRecognizer
-
+from src.automation.resolver import resolve_command
 
 recognizer = sr.Recognizer()
 
@@ -160,7 +160,40 @@ def recognize_vosk(audio, model):
         ""
     ).lower().strip()
 
+def choose_best_command(english_text, hindi_text):
+    """
+    Choose the STT result that produces a valid EVI intent.
 
+    English is preferred when both results resolve successfully.
+    Hindi/Hinglish is used when English recognition fails.
+    """
+
+    english_text = (english_text or "").strip()
+    hindi_text = (hindi_text or "").strip()
+
+    english_intent = None
+    hindi_intent = None
+
+    if english_text:
+        english_intent = resolve_command(english_text)
+
+    if hindi_text:
+        hindi_intent = resolve_command(hindi_text)
+
+    # Prefer English when it produces a valid intent.
+    if english_intent:
+        return english_text
+
+    # Otherwise use Hindi/Hinglish.
+    if hindi_intent:
+        return hindi_text
+
+    # Nothing was recognized as a local command.
+    # Return English text if available so Ollama can handle it.
+    if english_text:
+        return english_text
+
+    return hindi_text
 # ---------------------------------------------------------
 # Main listener
 # ---------------------------------------------------------
@@ -206,15 +239,27 @@ def listen():
 
     print("[EVI] Offline mode")
 
-    # Start with Indian English.
-    # Hindi mode will be added after we verify
-    # both models independently.
+    # Get both models
+    english_model = get_english_model()
+    hindi_model = get_hindi_model()
 
-    model = get_english_model() 
-
-    command = recognize_vosk(
+    # Recognize the SAME audio with both models
+    english_text = recognize_vosk(
         audio,
-        model
+        english_model
+    )
+
+    hindi_text = recognize_vosk(
+        audio,
+        hindi_model
+    )
+
+    print(f"[DEBUG] English STT: {english_text}")
+    print(f"[DEBUG] Hindi STT: {hindi_text}")
+
+    command = choose_best_command(
+        english_text,
+        hindi_text
     )
 
     if command:

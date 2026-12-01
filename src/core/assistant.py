@@ -41,7 +41,10 @@ class Assistant:
                 return "EXIT"
 
             # If not a local command, ask AI
-            if response is None:
+            
+            if response is None or (
+                isinstance(response, str) and not response.strip()
+            ):
 
                 response = ""
 

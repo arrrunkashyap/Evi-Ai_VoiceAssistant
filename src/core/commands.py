@@ -251,7 +251,7 @@ def execute_command(command: str, allow_workflow=True):
     # Exit
     # -----------------------------------------------------
 
-    if command in ["exit", "bye", "stop", "goodbye", "quit"]:
+    if command in ["exit","good bye", "bye bye", "bye","bye-bye", "stop", "goodbye", "quit"]:
         return "EXIT"
 
 

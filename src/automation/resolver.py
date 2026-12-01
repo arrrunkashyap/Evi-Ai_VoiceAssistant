@@ -3,6 +3,7 @@
 """
 
 import re
+from src.memory.learner import extract_learning_command
 from typing import Optional
 
 
@@ -104,22 +105,15 @@ HINGLISH_NORMALIZATION = {
     "shuru karo": "open",
     "shuru kar do": "open",
 
-    # Hindi / Devanagari
-    "खोल दो": "open",
-    "खोलो": "open",
-    "खोल": "open",
-    "चला दो": "open",
-    "चलाओ": "open",
-    "चलाओ": "open",
-    "शुरू करो": "open",
-    "शुरू कर दो": "open",
+    # Close
+    "close karo": "close",
+    "close kar do": "close",
+    "band kr do": "close",
+    "band kr": "close",
 
-    # Closing
-    "band kar do": "close",
-    "band karo": "close",
-    "band karo na": "close",
-    "बंद कर दो": "close",
-    "बंद करो": "close",
+    # Show
+    "dikha do": "show",
+    "dikhao na": "show",
 
     # Focus / switching
     "dikhao": "show",
@@ -133,6 +127,88 @@ HINGLISH_NORMALIZATION = {
     "ले चलो": "go to",
     "ले जाओ": "go to",
 }
+# ---------------------------------------------------------
+# Hindi / Hinglish target aliases
+# ---------------------------------------------------------
+
+APP_ALIASES["calculator"].extend([
+    "कैलकुलेटर",
+    "कैलकुलेटर ऐप",
+])
+
+APP_ALIASES["chrome"].extend([
+    "गूगल क्रोम",
+    "क्रोम",
+])
+
+APP_ALIASES["edge"].extend([
+    "माइक्रोसॉफ्ट एज",
+    "एज",
+])
+
+APP_ALIASES["notepad"].extend([
+    "नोटपैड",
+])
+
+APP_ALIASES["paint"].extend([
+    "पेंट",
+])
+
+APP_ALIASES["explorer"].extend([
+    "फाइल एक्सप्लोरर",
+    "फ़ाइल एक्सप्लोरर",
+])
+
+WEBSITE_ALIASES["youtube"].extend([
+    "यूट्यूब",
+])
+
+WEBSITE_ALIASES["github"].extend([
+    "गिटहब",
+    "गिट हब",
+])
+
+WEBSITE_ALIASES["linkedin"].extend([
+    "लिंक्डइन",
+])
+
+WEBSITE_ALIASES["gmail"].extend([
+    "जीमेल",
+])
+
+FOLDER_ALIASES["downloads"].extend([
+    "download",
+    "डाउनलोड",
+    "डाउनलोड फोल्डर",
+    "डाउनलोड फ़ोल्डर",
+])
+
+FOLDER_ALIASES["documents"].extend([
+    "document",
+    "डॉक्यूमेंट",
+    "डॉक्यूमेंट्स",
+    "डॉक्यूमेंट फोल्डर",
+])
+
+FOLDER_ALIASES["desktop"].extend([
+    "डेस्कटॉप",
+])
+
+FOLDER_ALIASES["pictures"].extend([
+    "पिक्चर्स",
+    "फोटो",
+    "फोटो फोल्डर",
+])
+
+FOLDER_ALIASES["videos"].extend([
+    "वीडियो",
+    "वीडियो फोल्डर",
+])
+
+FOLDER_ALIASES["music"].extend([
+    "म्यूजिक",
+    "म्यूजिक फोल्डर",
+])
 
 
 def normalize_text(user_text: str) -> str:
@@ -316,6 +392,11 @@ def resolve_command(user_text: str) -> Optional[dict]:
         return None
 
     text = normalize_text(user_text)
+        # Learning / memory commands
+    learning_result = extract_learning_command(text)
+
+    if learning_result:
+        return learning_result
 
     if text in {"exit", "bye", "stop", "goodbye", "quit"}:
         return _intent("exit", confidence=1.0)
